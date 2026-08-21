@@ -1,23 +1,23 @@
 <template>
-  <div class="space-y-6">
-    <h1 class="text-2xl font-bold">Search Consultations</h1>
+  <div class="space-y-8 py-4">
+    <h1 class="text-3xl font-bold text-gray-900">Search Consultations</h1>
     
-    <div class="relative max-w-lg">
+    <div class="relative max-w-2xl">
       <input
         v-model="searchQuery"
         type="text"
         placeholder="Search by patient name or diagnosis code..."
-        class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
+        class="block w-full rounded-md border-0 py-4 px-5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-base sm:leading-6"
         @input="debouncedSearch"
       />
-      <div v-if="loading" class="absolute right-3 top-2">
-        <span class="animate-spin h-4 w-4 border-2 border-indigo-500 border-t-transparent rounded-full inline-block"></span>
+      <div v-if="loading" class="absolute right-4 top-4">
+        <span class="animate-spin h-5 w-5 border-2 border-indigo-500 border-t-transparent rounded-full inline-block"></span>
       </div>
     </div>
 
     <div class="bg-white shadow overflow-hidden sm:rounded-md">
       <ul v-if="results.length > 0" role="list" class="divide-y divide-gray-200">
-        <li v-for="consultation in results" :key="consultation.id" class="px-6 py-4">
+        <li v-for="consultation in results" :key="consultation.id" class="px-8 py-6">
           <div class="flex items-center justify-between">
             <div class="flex flex-col">
               <span class="text-lg font-medium text-indigo-600">{{ consultation.patient.name }}</span>
@@ -59,6 +59,7 @@ const debouncedSearch = () => {
   clearTimeout(debounceTimer)
   if (searchQuery.value.length < 2) {
     results.value = []
+    loading.value = false
     return
   }
   loading.value = true
