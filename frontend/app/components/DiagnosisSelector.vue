@@ -58,7 +58,7 @@ let debounceTimer = null
 
 const debouncedSearch = () => {
   clearTimeout(debounceTimer)
-  if (searchQuery.value.length < 2) {
+  if (searchQuery.value.length < 1) {
     results.value = []
     loading.value = false
     return

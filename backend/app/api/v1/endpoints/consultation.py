@@ -4,7 +4,8 @@ from sqlalchemy import or_
 from typing import List, Optional
 from app.db.session import get_db
 from app.models.models import Consultation, Patient, Diagnosis, consultation_diagnosis
-from app.schemas.consultation import Consultation as ConsultationSchema, ConsultationCreate
+from app.schemas.consultation import Consultation as ConsultationSchema, ConsultationCreate, PaginatedResponse
+from sqlalchemy import or_, desc, asc
 
 router = APIRouter()
 
@@ -45,12 +46,14 @@ def create_consultation(
     db.refresh(consultation)
     return consultation
 
-@router.get("/", response_model=List[ConsultationSchema])
+@router.get("/", response_model=PaginatedResponse[ConsultationSchema])
 def list_consultations(
     db: Session = Depends(get_db),
     search: Optional[str] = Query(None, description="Search by patient name or diagnosis code"),
-    skip: int = 0,
-    limit: int = 100
+    page: int = Query(1, ge=1),
+    size: int = Query(10, ge=1, le=100),
+    sort_by: str = Query("date", description="Sort by 'name', 'code', or 'date'"),
+    sort_order: str = Query("desc", description="Sort order 'asc' or 'desc'")
 ):
     query = db.query(Consultation).join(Patient)
     
@@ -64,4 +67,34 @@ def list_consultations(
             )
         )
     
-    return query.order_by(Consultation.created_at.desc()).offset(skip).limit(limit).all()
+    # Sorting
+    order_func = desc if sort_order == "desc" else asc
+    
+    if sort_by == "name":
+        query = query.order_by(order_func(Patient.name))
+    elif sort_by == "code":
+        # Use a subquery to avoid duplicate consultations due to many-to-many join
+        # Sort by the first diagnosis code found for each consultation
+        from sqlalchemy import func
+        from app.models.models import consultation_diagnosis
+        subquery = db.query(
+            consultation_diagnosis.c.consultation_id,
+            func.min(Diagnosis.code).label("min_code")
+        ).join(Diagnosis).group_by(consultation_diagnosis.c.consultation_id).subquery()
+        
+        query = query.outerjoin(subquery, Consultation.id == subquery.c.consultation_id)
+        query = query.order_by(order_func(subquery.c.min_code))
+    else: # date
+        query = query.order_by(order_func(Consultation.created_at))
+
+    total = query.count()
+    pages = (total + size - 1) // size
+    items = query.offset((page - 1) * size).limit(size).all()
+    
+    return {
+        "items": items,
+        "total": total,
+        "page": page,
+        "pages": pages,
+        "size": size
+    }

@@ -1,7 +1,16 @@
 from pydantic import BaseModel, EmailStr
-from typing import List, Optional
+from typing import List, Optional, Generic, TypeVar
 from datetime import datetime
 from app.schemas.diagnosis import Diagnosis
+
+T = TypeVar("T")
+
+class PaginatedResponse(BaseModel, Generic[T]):
+    items: List[T]
+    total: int
+    page: int
+    pages: int
+    size: int
 
 class PatientBase(BaseModel):
     name: str

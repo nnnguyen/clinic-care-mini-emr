@@ -25,7 +25,7 @@ export const useAuthStore = defineStore('auth', () => {
       localStorage.removeItem('token')
       localStorage.removeItem('doctorName')
     }
-    navigateTo('/login')
+    navigateTo('/')
   }
 
   function init() {

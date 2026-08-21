@@ -22,7 +22,16 @@ export const useApi = () => {
   return {
     fetch,
     getDiagnoses: (search?: string) => fetch(`/diagnosis/?search=${search || ''}`),
-    getConsultations: (search?: string) => fetch(`/consultations/?search=${search || ''}`),
+    getConsultations: (params: { search?: string, page?: number, size?: number, sort_by?: string, sort_order?: string } = {}) => {
+      const query = new URLSearchParams()
+      if (params.search) query.append('search', params.search)
+      if (params.page) query.append('page', params.page.toString())
+      if (params.size) query.append('size', params.size.toString())
+      if (params.sort_by) query.append('sort_by', params.sort_by)
+      if (params.sort_order) query.append('sort_order', params.sort_order)
+      
+      return fetch(`/consultations/?${query.toString()}`)
+    },
     createConsultation: (data: any) => fetch('/consultations/', {
       method: 'POST',
       body: data,
