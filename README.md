@@ -101,6 +101,83 @@ Once the backend is running, you can access the interactive API docs at:
 - Swagger UI: `http://localhost:8000/docs`
 - Redoc: `http://localhost:8000/redoc`
 
+## Project Structure
+
+This project is a monorepo containing both the frontend and backend.
+
+```text
+clinic-care-mini-emr/
+├── backend/                # FastAPI application
+│   ├── app/
+│   │   ├── api/            # API endpoints (v1)
+│   │   ├── core/           # Security, config, and core logic
+│   │   ├── db/             # Database session and base models
+│   │   ├── models/         # SQLAlchemy models
+│   │   ├── schemas/        # Pydantic schemas (request/response)
+│   │   ├── services/       # Business logic layer
+│   │   ├── seed/           # Data seeding scripts
+│   │   └── tests/          # Pytest suite
+│   ├── alembic/            # Database migrations
+│   └── Dockerfile          # Backend container definition
+├── frontend/               # Nuxt 3 application
+│   ├── app/
+│   │   ├── components/     # Reusable Vue components
+│   │   ├── composables/    # Nuxt composables (API client, etc.)
+│   │   ├── layouts/        # Page layouts
+│   │   ├── middleware/     # Auth and route middleware
+│   │   ├── pages/          # Application routes/pages
+│   │   └── stores/         # Pinia state management
+│   └── Dockerfile          # Frontend container definition
+└── docker-compose.yml      # Orchestration for all services
+```
+
+## Project Guidelines
+
+### Development Principles
+- **Clean Architecture**: Separation of concerns between API, Services, and Models.
+- **Type Safety**: Use Pydantic for backend validation and TypeScript for frontend logic.
+- **RESTful API**: Proper use of HTTP methods and status codes.
+- **DRY (Don't Repeat Yourself)**: Reusable components and composables in the frontend.
+
+### Backend Guidelines
+- Use **SQLAlchemy 2.0+** syntax for database operations.
+- All new API endpoints must have corresponding Pydantic schemas.
+- Run migrations for any database schema changes: `alembic revision --autogenerate -m "description"`.
+- Keep business logic in `services/` and leave route handlers in `api/` lean.
+
+### Frontend Guidelines
+- Use **Nuxt 3 Script Setup** (`<script setup lang="ts">`) for all components.
+- Use **Tailwind CSS** for styling to maintain consistency.
+- Manage global state (like Auth) using **Pinia**.
+- Use the `useApi` composable for all backend communication to ensure consistent error handling.
+
+## User Guideline
+
+Welcome to ClinicCare Mini EMR! Here is how to use the application:
+
+### 1. Authentication
+- Click on **"Login as Doctor"** in the navigation bar.
+- Use the default credentials:
+    - **Email**: `doctor@clinic.com`
+    - **Password**: `password123`
+- Once logged in, you will see a personalized greeting ("Hello, <Name>") in the header.
+
+### 2. Managing Consultations
+- **Create New Consultation**: Click **"New Consultation"** on the home page.
+    - Enter the patient's name.
+    - Search for diagnoses using ICD-10 codes or descriptions (e.g., "A00" or "Cholera").
+    - Select one or more diagnoses.
+    - Enter clinical notes.
+    - Click **"Create Consultation"**.
+- **View Past Consultations**: Click **"Consultations"** in the menu or "View Past Consultations" on the home page.
+    - You can **Sort** the list by Date, Patient Name, or Diagnosis Code.
+    - Navigate through results using the **Pagination** controls (10 items per page).
+
+### 3. Search
+- Click **"Search"** in the navigation bar.
+- Search by **Patient Name** or **Diagnosis Code**.
+- The search results support server-side pagination and provide a quick overview of patient records.
+
 ## Development
 ### Backend
 Refer to the [Backend Setup](#3-backend-setup) section for detailed instructions.
