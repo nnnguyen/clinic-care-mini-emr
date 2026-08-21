@@ -36,7 +36,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 definePageMeta({
   layout: false
 })
@@ -58,12 +58,15 @@ const handleLogin = async () => {
     formData.append('username', email.value)
     formData.append('password', password.value)
     
-    const response = await fetch('/auth/login', {
+    const response: any = await fetch('/auth/login', {
       method: 'POST',
       body: formData,
+      headers: {
+        'Content-Type': 'multipart/form-data'
+      }
     })
     
-    authStore.setToken(response.access_token)
+    authStore.setToken(response.access_token, response.doctor_name)
     router.push('/')
   } catch (err) {
     error.value = 'Invalid credentials'

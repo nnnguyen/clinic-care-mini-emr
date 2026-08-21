@@ -31,10 +31,16 @@
               </NuxtLink>
             </div>
           </div>
-          <div class="flex items-center">
-            <button @click="authStore.logout" class="text-gray-500 hover:text-gray-700 text-sm font-medium">
-              Logout
-            </button>
+          <div class="flex items-center space-x-4">
+            <template v-if="authStore.isAuthenticated">
+              <span class="text-gray-700 text-sm">Hello, {{ authStore.doctorName || 'Doctor' }}</span>
+              <button @click="authStore.logout" class="text-gray-500 hover:text-gray-700 text-sm font-medium">
+                Logout
+              </button>
+            </template>
+            <NuxtLink v-else to="/login" class="text-indigo-600 hover:text-indigo-700 text-sm font-medium">
+              Login as Doctor
+            </NuxtLink>
           </div>
         </div>
       </div>
@@ -46,7 +52,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 const authStore = useAuthStore()
 
 onMounted(() => {

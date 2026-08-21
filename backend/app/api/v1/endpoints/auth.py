@@ -29,4 +29,5 @@ def login_access_token(
             doctor.id, expires_delta=access_token_expires
         ),
         "token_type": "bearer",
+        "doctor_name": doctor.name,
     }
